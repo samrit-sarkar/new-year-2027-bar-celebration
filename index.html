@@ -5,8 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Data Structures Lab Manual | SNPSU</title>
   <link rel="stylesheet" href="styles.css">
+  <script>
+    const savedTheme = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = savedTheme || (prefersDark ? "dark" : "light");
+  </script>
 </head>
 <body>
+  <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+    <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+    </svg>
+    <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+    <span class="theme-label">Dark</span>
+  </button>
   <main class="page-shell">
     <section class="hero" aria-labelledby="page-title">
       <div class="accent-bar"></div>
@@ -53,5 +68,25 @@
       </object>
     </section>
   </main>
+  <script>
+    const themeToggle = document.querySelector(".theme-toggle");
+    const themeLabel = document.querySelector(".theme-label");
+
+    function updateThemeControl() {
+      const isDark = document.documentElement.dataset.theme === "dark";
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+      themeToggle.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+      themeLabel.textContent = isDark ? "Light" : "Dark";
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = nextTheme;
+      localStorage.setItem("theme", nextTheme);
+      updateThemeControl();
+    });
+
+    updateThemeControl();
+  </script>
 </body>
 </html>

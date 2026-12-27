@@ -7,9 +7,58 @@
   --muted: #687186;
   --surface: #ffffff;
   --canvas: #f3f5f8;
+  --detail: #f7f8fb;
+  --border: #e4e8ef;
+  --pdf-background: #eef1f5;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --navy: #e7edf8;
+  --blue: #84aef0;
+  --gold: #ddb66d;
+  --ink: #e5e9f2;
+  --muted: #aab5c8;
+  --surface: #182235;
+  --canvas: #0d1524;
+  --detail: #202d44;
+  --border: #34415a;
+  --pdf-background: #111a2b;
 }
 
 * { box-sizing: border-box; }
+
+.theme-toggle {
+  position: fixed;
+  z-index: 10;
+  top: 18px;
+  right: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .12);
+  cursor: pointer;
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.moon-icon { display: none; }
+:root[data-theme="dark"] .sun-icon { display: none; }
+:root[data-theme="dark"] .moon-icon { display: block; }
 
 body {
   margin: 0;
@@ -30,7 +79,7 @@ body {
   overflow: hidden;
   padding: 58px clamp(28px, 7vw, 88px);
   background: var(--surface);
-  border: 1px solid #e4e8ef;
+  border: 1px solid var(--border);
   border-radius: 22px;
   box-shadow: 0 18px 50px rgba(18, 35, 63, .08);
 }
@@ -89,7 +138,7 @@ h1 {
 .details div {
   min-width: 135px;
   padding: 12px 16px;
-  background: #f7f8fb;
+  background: var(--detail);
   border-left: 3px solid var(--gold);
 }
 
@@ -130,7 +179,7 @@ h1 {
   margin-top: 22px;
   padding: 28px;
   background: var(--surface);
-  border: 1px solid #e4e8ef;
+  border: 1px solid var(--border);
   border-radius: 22px;
 }
 
@@ -148,12 +197,13 @@ h1 {
 .pdf-preview {
   width: 100%;
   height: 720px;
-  border: 1px solid #dde2ea;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: #eef1f5;
+  background: var(--pdf-background);
 }
 
 @media (max-width: 640px) {
+  .theme-toggle { top: 10px; right: 10px; }
   .page-shell { width: min(100% - 20px, 1120px); margin: 10px auto 30px; }
   .hero { padding: 38px 24px; border-radius: 16px; }
   h1 { font-size: 2.65rem; }
