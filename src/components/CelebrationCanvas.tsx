@@ -10,6 +10,7 @@ type Props = {
 };
 
 const GLYPHS: Record<string, string[]> = {
+  " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
   "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
   "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
   "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
@@ -35,7 +36,10 @@ function drawGlyphLine(
   glow: number,
 ) {
   const letterGap = scale * 1.25;
-  const widths = [...text].map((letter) => (GLYPHS[letter]?.[0].length ?? 5) * scale);
+  const widths = [...text].map((letter) => {
+    if (letter === " ") return scale * 3;
+    return (GLYPHS[letter]?.[0].length ?? 5) * scale;
+  });
   const total = widths.reduce((sum, width) => sum + width, 0) + (text.length - 1) * letterGap;
   let x = centerX - total / 2;
   ctx.save();
@@ -51,7 +55,9 @@ function drawGlyphLine(
         }
       }
     }
-    x += (pattern[0].length + 1.25) * scale;
+    x += letter === " "
+      ? scale * 4.25
+      : (pattern[0].length + 1.25) * scale;
   }
   ctx.restore();
 }
