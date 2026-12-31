@@ -155,12 +155,30 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
       ctx.fillRect(0, 0, width, height);
 
       const parallax = gyro.getValue();
+
+      ctx.save();
+      ctx.translate(parallax.x * -5, parallax.y * -3);
+      ctx.globalCompositeOperation = "lighter";
+      const auroraColors = ["#38bdf8", "#c084fc", "#ff5db1", "#34d399"];
+      for (let band = 0; band < 4; band += 1) {
+        const bandY = height * (0.08 + band * 0.055);
+        ctx.globalAlpha = 0.035 + band * 0.008;
+        ctx.fillStyle = auroraColors[band];
+        for (let x = -20; x < width + 20; x += 11) {
+          const y = bandY + Math.sin(x * 0.018 + elapsed * 0.35 + band) * 18;
+          const barHeight = 8 + Math.abs(Math.sin(x * 0.031 + elapsed * 0.22 + band)) * 34;
+          ctx.fillRect(x + parallax.x * band * 3, y, 2.2, barHeight);
+        }
+      }
+      ctx.restore();
+
       ctx.save();
       ctx.translate(parallax.x * -8, parallax.y * -5);
       for (const star of stars) {
         const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * 2.5 + star.phase));
         ctx.globalAlpha = twinkle;
-        ctx.fillStyle = "#f5f8ff";
+        const starColors = ["#f5f8ff", "#38bdf8", "#ffd666", "#ff5db1", "#34d399"];
+        ctx.fillStyle = starColors[Math.floor(star.phase) % starColors.length];
         ctx.shadowColor = "#38bdf8";
         ctx.shadowBlur = 0;
         ctx.fillRect(star.x + parallax.x * star.size * 3, star.y + parallax.y * star.size * 2, 1.4, star.size * 3.8);
@@ -195,7 +213,9 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
           drawGlyphLine(ctx, "NEW YEAR", width / 2, height * 0.25 + scale * 8.2, scale, "#ff5db1", 22);
           drawGlyphLine(ctx, "2027", width / 2, height * 0.25 + scale * 16.4, scale * 1.25, "#ffd666", 26);
         } else if (sceneRef.current === 1) {
-          drawGlyphLine(ctx, "2027", width / 2, height * 0.22, scale * 1.8, "#ffd666", 32);
+          drawGlyphLine(ctx, "HAPPY", width / 2, height * 0.19, scale * 1.05, "#f5f8ff", 24);
+          drawGlyphLine(ctx, "NEW YEAR", width / 2, height * 0.19 + scale * 8.8, scale, "#ff5db1", 28);
+          drawGlyphLine(ctx, "2027", width / 2, height * 0.19 + scale * 17.6, scale * 1.55, "#ffd666", 34);
         } else {
           drawGlyphLine(ctx, "HAPPY NEW YEAR", width / 2, height * 0.28, scale * 0.82, "#38bdf8", 24);
           drawGlyphLine(ctx, "2027", width / 2, height * 0.28 + scale * 8, scale * 1.5, "#f5f8ff", 28);
