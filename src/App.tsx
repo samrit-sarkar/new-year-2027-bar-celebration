@@ -37,6 +37,74 @@ function BarButton({
   );
 }
 
+const GATE_GLYPHS: Record<string, string[]> = {
+  " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
+  "C": ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
+  "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+  "I": ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
+  "K": ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+  "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+  "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+  "S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+  "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+  "Y": ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+  "G": ["01111", "10000", "10000", "10011", "10001", "10001", "01110"],
+  "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+  "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+  "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+  "H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+  "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
+  "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+  "6": ["01110", "10000", "10000", "11110", "10001", "10001", "01110"],
+};
+
+function GateGlyphCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const drawLine = (text: string, top: number, scale: number) => {
+      const gap = scale * 1.25;
+      let x = 0;
+      const lengths = [...text].map((letter) => {
+        if (letter === " ") return scale * 3;
+        const pattern = GATE_GLYPHS[letter];
+        return pattern ? pattern[0].length * scale : 5 * scale;
+      });
+      const total = lengths.reduce((sum, length) => sum + length, 0) + (text.length - 1) * gap;
+      x = (canvas.width - total) / 2;
+      ctx.fillStyle = "#ffd666";
+      ctx.shadowColor = "#ff5db1";
+      ctx.shadowBlur = 8;
+      for (const letter of text) {
+        const pattern = GATE_GLYPHS[letter] ?? GATE_GLYPHS[" "];
+        for (let row = 0; row < 7; row += 1) {
+          for (let col = 0; col < 5; col += 1) {
+            if (pattern[row][col] === "1") {
+              ctx.fillRect(x + col * scale, top + row * scale, Math.max(1.2, scale * 0.72), Math.max(2, scale * 0.92));
+            }
+          }
+        }
+        x += (pattern[0].length + 1.25) * scale;
+      }
+    };
+
+    canvas.width = 360;
+    canvas.height = 82;
+    const scale = canvas.width < 360 ? 3 : 3.2;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawLine("CLICK TO", 4, scale);
+    drawLine("SAY GOODBYE", 27, scale * 0.72);
+    drawLine("TO 2026", 49, scale * 0.9);
+  }, []);
+
+  return <canvas ref={canvasRef} className="gate-glyph-canvas" aria-label="|||| ||||| ||||| 2026" />;
+}
+
 export default function App() {
   const gyro = useMemo(() => new GyroscopeController(), []);
   const [scene, setScene] = useState(0);
@@ -130,31 +198,15 @@ export default function App() {
 
       {!started && (
         <button type="button" className="opening-gate" onClick={beginExperience} aria-label="|||| ||||| ||||| 2026">
-          <span className="gate-bars" aria-hidden="true">
-            {"|||||||||||".split("").map((bar, index) => (
-              <motion.i
-                key={index}
-                initial={{ height: 8, opacity: 0.3 }}
-                animate={{ height: 16 + (index % 4) * 8, opacity: 0.82 }}
-                transition={{ duration: 0.7, delay: index * 0.025 }}
-              >
-                |
-              </motion.i>
-            ))}
-          </span>
-          <span className="gate-bars gate-bars-short" aria-hidden="true">
-            {"|||||||||||||||".split("").map((bar, index) => (
-              <motion.i
-                key={index}
-                initial={{ height: 6, opacity: 0.25 }}
-                animate={{ height: 12 + ((index * 3) % 5) * 5, opacity: 0.75 }}
-                whileHover={{ height: 30, opacity: 1 }}
-                transition={{ duration: 0.6, delay: index * 0.018 }}
-              >
-                |
-              </motion.i>
-            ))}
-          </span>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            whileHover={{ scale: 1.035 }}
+            whileTap={{ scale: 0.96 }}
+            transition={{ duration: 0.7 }}
+          >
+            <GateGlyphCanvas />
+          </motion.div>
         </button>
       )}
 
