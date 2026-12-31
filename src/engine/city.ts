@@ -29,10 +29,10 @@ export function createCity(width: number, height: number): Building[] {
   return buildings;
 }
 
-export function drawCity(ctx: CanvasRenderingContext2D, buildings: Building[], width: number, height: number, time: number, parallaxX: number) {
+export function drawCity(ctx: CanvasRenderingContext2D, buildings: Building[], width: number, height: number, time: number, parallaxX: number, beat = 0) {
   const horizon = height * 0.67;
   ctx.save();
-  ctx.translate(parallaxX * 8, 0);
+  ctx.translate(parallaxX * 8, -beat * 7);
   for (const building of buildings) {
     const top = horizon - building.height;
     ctx.fillStyle = "#090d1d";

@@ -7,6 +7,7 @@ import { GyroscopeController } from "../engine/gyroscope";
 type Props = {
   scene: number;
   gyro: GyroscopeController;
+  beatRef: { current: number };
 };
 
 const GLYPHS: Record<string, string[]> = {
@@ -62,7 +63,7 @@ function drawGlyphLine(
   ctx.restore();
 }
 
-export default function CelebrationCanvas({ scene, gyro }: Props) {
+export default function CelebrationCanvas({ scene, gyro, beatRef }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef(scene);
   const engineRef = useRef(new FireworkEngine());
@@ -225,7 +226,7 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
 
       engineRef.current.update(dt, width, height, parallax.x);
       engineRef.current.draw(ctx);
-      drawCity(ctx, cityRef.current, width, height, elapsed, parallax.x);
+      drawCity(ctx, cityRef.current, width, height, elapsed, parallax.x, beatRef.current);
       drawWater(ctx, cityRef.current, width, height, elapsed, parallax.x);
       frame = requestAnimationFrame(animate);
     };
