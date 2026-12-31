@@ -174,6 +174,7 @@ export default function App() {
     countdownStartedRef.current = performance.now();
     setStarted(true);
     void startTrack();
+    void gyro.enable().then((enabled) => setGyroEnabled(enabled));
   };
 
   const enableGyro = async () => {
