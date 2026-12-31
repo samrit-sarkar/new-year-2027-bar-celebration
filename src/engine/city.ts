@@ -15,9 +15,9 @@ export function createCity(width: number, height: number): Building[] {
     const bw = 34 + Math.random() * 54;
     const bh = height * (0.09 + Math.random() * 0.16);
     const windows: Building["windows"] = [];
-    for (let wy = 15; wy < bh - 10; wy += 14) {
-      for (let wx = 8; wx < bw - 7; wx += 13) {
-        if (Math.random() < 0.42) {
+    for (let wy = 17; wy < bh - 10; wy += 18) {
+      for (let wx = 9; wx < bw - 7; wx += 16) {
+        if (Math.random() < 0.32) {
           const colors = ["#ffe082", "#8cd7ff", "#ffafd7"];
           windows.push({ x: wx, y: wy, color: colors[Math.floor(Math.random() * colors.length)] });
         }

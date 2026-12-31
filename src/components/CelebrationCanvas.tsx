@@ -83,10 +83,12 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
     let start = performance.now();
     let lastLaunch = 0;
     let frame = 0;
+    let lastFrame = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let stars: Array<{ x: number; y: number; phase: number; size: number }> = [];
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.25 : 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = width * dpr;
@@ -95,7 +97,7 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cityRef.current = createCity(width, height);
-      stars = Array.from({ length: Math.min(160, Math.floor(width / 8)) }, () => ({
+      stars = Array.from({ length: Math.min(reducedMotion ? 40 : width < 700 ? 70 : 100, Math.floor(width / 9)) }, () => ({
         x: Math.random() * width,
         y: Math.random() * height * 0.61,
         phase: Math.random() * Math.PI * 2,
@@ -105,9 +107,9 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
 
     const launchInitial = () => {
       const engine = engineRef.current;
-      engine.burst(width * 0.5, height * 0.38, "#ffd666", 180, 340);
-      engine.burst(width * 0.32, height * 0.29, "#ff5db1", 110, 260, true);
-      engine.burst(width * 0.68, height * 0.29, "#38bdf8", 110, 260, true);
+      engine.burst(width * 0.5, height * 0.38, "#ffd666", width < 700 ? 100 : 140, 340);
+      engine.burst(width * 0.32, height * 0.29, "#ff5db1", width < 700 ? 60 : 90, 260, true);
+      engine.burst(width * 0.68, height * 0.29, "#38bdf8", width < 700 ? 60 : 90, 260, true);
     };
 
     resize();
@@ -120,7 +122,7 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
       const px = (x / width - 0.5) * 2;
       const py = (y / height - 0.5) * 2;
       gyro.setPointer(px, py);
-      engineRef.current.burst(x, y, undefined, 60 + Math.floor(Math.random() * 50), 180 + Math.random() * 120, Math.random() > 0.65);
+      engineRef.current.burst(x, y, undefined, 35 + Math.floor(Math.random() * 35), 180 + Math.random() * 120, Math.random() > 0.65);
     };
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType !== "touch") {
@@ -131,6 +133,15 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
     canvas.addEventListener("pointermove", onPointerMove);
 
     const animate = (now: number) => {
+      if (document.hidden) {
+        frame = requestAnimationFrame(animate);
+        return;
+      }
+      if (now - lastFrame < 30) {
+        frame = requestAnimationFrame(animate);
+        return;
+      }
+      lastFrame = now;
       const elapsed = (now - start) / 1000;
       const dt = Math.min(0.033, (now - (animate as unknown as { last?: number }).last!) / 1000 || 0.016);
       (animate as unknown as { last: number }).last = now;
@@ -151,7 +162,7 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
         ctx.globalAlpha = twinkle;
         ctx.fillStyle = "#f5f8ff";
         ctx.shadowColor = "#38bdf8";
-        ctx.shadowBlur = star.size * 3;
+        ctx.shadowBlur = 0;
         ctx.fillRect(star.x + parallax.x * star.size * 3, star.y + parallax.y * star.size * 2, 1.4, star.size * 3.8);
       }
       ctx.restore();
@@ -169,8 +180,8 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
         ctx.restore();
       } else {
         if (!engineRef.current.particles.length && elapsed > 3.3 && elapsed < 3.45) launchInitial();
-        const density = sceneRef.current === 2 ? 0.32 : sceneRef.current === 1 ? 0.46 : 0.58;
-        if (now - lastLaunch > 320 * density) {
+        const density = reducedMotion ? 1.8 : sceneRef.current === 2 ? 0.78 : sceneRef.current === 1 ? 1.1 : 1.35;
+        if (now - lastLaunch > 900 * density) {
           engineRef.current.launch(width, height);
           lastLaunch = now;
         }

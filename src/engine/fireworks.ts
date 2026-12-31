@@ -23,10 +23,14 @@ export type Rocket = {
 export class FireworkEngine {
   particles: FireworkParticle[] = [];
   rockets: Rocket[] = [];
+  private readonly maxParticles = 650;
+  private readonly maxRockets = 8;
   palette = ["#ffd666", "#ff5db1", "#38bdf8", "#34d399", "#c084fc", "#ff844c", "#f5f8ff"];
 
   burst(x: number, y: number, color?: string, count = 110, speed = 260, spiral = false) {
     const chosen = color ?? this.palette[Math.floor(Math.random() * this.palette.length)];
+    const available = Math.max(0, this.maxParticles - this.particles.length);
+    count = Math.min(count, available);
     for (let i = 0; i < count; i += 1) {
       const angle = spiral
         ? (Math.PI * 2 * i) / count + Math.random() * 0.12
@@ -47,6 +51,7 @@ export class FireworkEngine {
   }
 
   launch(width: number, height: number, forceY?: number) {
+    if (this.rockets.length >= this.maxRockets) return;
     const x = Math.random() * width * 0.8 + width * 0.1;
     this.rockets.push({
       x,
@@ -76,7 +81,7 @@ export class FireworkEngine {
 
     for (const particle of this.particles) {
       particle.trail.push({ x: particle.x, y: particle.y });
-      if (particle.trail.length > 7) particle.trail.shift();
+      if (particle.trail.length > 4) particle.trail.shift();
       particle.vx *= 1 - 1.1 * dt;
       particle.vy *= 1 - 0.45 * dt;
       particle.vx += wind * 8 * dt;
@@ -86,6 +91,9 @@ export class FireworkEngine {
       particle.age += dt;
     }
     this.particles = this.particles.filter((particle) => particle.age < particle.life && particle.y < height * 0.92);
+    if (this.particles.length > this.maxParticles) {
+      this.particles = this.particles.slice(-this.maxParticles);
+    }
   }
 
   draw(ctx: CanvasRenderingContext2D) {
@@ -109,8 +117,6 @@ export class FireworkEngine {
       });
       ctx.globalAlpha = ratio;
       ctx.fillStyle = particle.color;
-      ctx.shadowColor = particle.color;
-      ctx.shadowBlur = 8;
       ctx.fillRect(particle.x - particle.size * 0.3, particle.y - particle.size * 1.8, particle.size * 0.6, particle.size * 3.6);
     }
     ctx.restore();

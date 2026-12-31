@@ -17,7 +17,7 @@ export function drawWater(ctx: CanvasRenderingContext2D, buildings: Array<{ x: n
   }
 
   ctx.globalCompositeOperation = "lighter";
-  for (let y = horizon + 12; y < height; y += 7) {
+  for (let y = horizon + 14; y < height; y += 10) {
     const alpha = 0.025 * (1 - (y - horizon) / (height - horizon));
     ctx.globalAlpha = alpha;
     ctx.fillStyle = y % 3 === 0 ? "#38bdf8" : "#ffd666";
