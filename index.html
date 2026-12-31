@@ -1,92 +1,13 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OOP Laboratory Manual | SNPSU</title>
-  <link rel="stylesheet" href="styles.css">
-  <script>
-    const savedTheme = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.dataset.theme = savedTheme || (prefersDark ? "dark" : "light");
-  </script>
-</head>
-<body>
-  <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
-    <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="4"></circle>
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
-    </svg>
-    <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-    </svg>
-    <span class="theme-label">Dark</span>
-  </button>
-  <main class="page-shell">
-    <section class="hero" aria-labelledby="page-title">
-      <div class="accent-bar"></div>
-      <p class="eyebrow">School of Engineering &amp; Technology</p>
-      <h1 id="page-title">OOP Laboratory Manual</h1>
-      <p class="subtitle">Department of Computer Science &amp; Engineering - AIML</p>
-
-      <div class="details">
-        <div>
-          <span>Academic year</span>
-          <strong>2026–2027</strong>
-        </div>
-        <div>
-          <span>Semester</span>
-          <strong>III</strong>
-        </div>
-        <div>
-          <span>Program</span>
-          <strong>2BEAML302</strong>
-        </div>
-      </div>
-
-      <a class="download-button" href="assets/JAVA-LAB-Manual.pdf" download>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/>
-        </svg>
-        Download PDF
-      </a>
-      <p class="file-meta">PDF · 1.2 MB</p>
-    </section>
-
-    <section class="preview" aria-labelledby="preview-title">
-      <div class="preview-heading">
-        <div>
-          <p class="section-label">Document</p>
-          <h2 id="preview-title">Lab manual preview</h2>
-        </div>
-        <a class="text-link" href="assets/JAVA-LAB-Manual.pdf" target="_blank" rel="noopener">
-          Open in new tab →
-        </a>
-      </div>
-      <object class="pdf-preview" data="assets/JAVA-LAB-Manual.pdf" type="application/pdf">
-        <p>PDF preview is unavailable. <a href="assets/JAVA-LAB-Manual.pdf">Open the manual instead.</a></p>
-      </object>
-    </section>
-  </main>
-  <script>
-    const themeToggle = document.querySelector(".theme-toggle");
-    const themeLabel = document.querySelector(".theme-label");
-
-    function updateThemeControl() {
-      const isDark = document.documentElement.dataset.theme === "dark";
-      themeToggle.setAttribute("aria-pressed", String(isDark));
-      themeToggle.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
-      themeLabel.textContent = isDark ? "Light" : "Dark";
-    }
-
-    themeToggle.addEventListener("click", () => {
-      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = nextTheme;
-      localStorage.setItem("theme", nextTheme);
-      updateThemeControl();
-    });
-
-    updateThemeControl();
-  </script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#050713" />
+    <title>||||||||||||</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/celebrationcanvas.tsx","./src/engine/city.ts","./src/engine/fireworks.ts","./src/engine/gyroscope.ts","./src/engine/water.ts"],"version":"5.7.3"}

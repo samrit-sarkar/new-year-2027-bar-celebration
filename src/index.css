@@ -1,0 +1,130 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #f5f8ff;
+  background: #050713;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.experience,
+.scene-shell,
+.celebration-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.experience {
+  background: #050713;
+}
+
+.celebration-canvas {
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.scene-controls,
+.utility-controls {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.scene-controls {
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+}
+
+.utility-controls {
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+}
+
+.bar-button {
+  height: 48px;
+  min-width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(245, 248, 255, 0.12);
+  border-radius: 999px;
+  color: #f5f8ff;
+  background: rgba(5, 7, 19, 0.58);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bar-button.active {
+  border-color: rgba(255, 214, 102, 0.55);
+  color: #ffd666;
+  box-shadow: 0 0 22px rgba(255, 214, 102, 0.16);
+}
+
+.bar-button span {
+  display: inline-block;
+  width: clamp(2px, 0.35vw, 4px);
+  line-height: 1;
+  overflow: hidden;
+  color: currentColor;
+  text-shadow: 0 0 10px currentColor;
+  font-family: ui-monospace, monospace;
+  font-weight: 900;
+  transform-origin: center;
+}
+
+.bar-button:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .scene-controls {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .utility-controls {
+    top: max(10px, env(safe-area-inset-top));
+    right: 10px;
+  }
+
+  .bar-button {
+    height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-button,
+  .scene-shell {
+    transition-duration: 0.01ms !important;
+  }
+}
