@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import CelebrationCanvas from "./components/CelebrationCanvas";
 import { GyroscopeController } from "./engine/gyroscope";
@@ -42,25 +42,65 @@ export default function App() {
   const [scene, setScene] = useState(0);
   const [sound, setSound] = useState(false);
   const [gyroEnabled, setGyroEnabled] = useState(false);
-  const audioContextRef = useMemo(() => ({ current: null as AudioContext | null }), []);
+  const trackRef = useRef<HTMLAudioElement | null>(null);
+  const countdownStartedRef = useRef(performance.now());
+  const fadeFrameRef = useRef<number | null>(null);
+
+  const startTrackFade = () => {
+    if (fadeFrameRef.current !== null) cancelAnimationFrame(fadeFrameRef.current);
+    const updateVolume = () => {
+      const track = trackRef.current;
+      if (!track) return;
+      const elapsed = performance.now() - countdownStartedRef.current;
+      const progress = Math.min(1, elapsed / 3300);
+      track.volume = 0.02 + progress * 0.98;
+      if (progress < 1) {
+        fadeFrameRef.current = requestAnimationFrame(updateVolume);
+      } else {
+        track.volume = 1;
+        fadeFrameRef.current = null;
+      }
+    };
+    fadeFrameRef.current = requestAnimationFrame(updateVolume);
+  };
+
+  const startTrack = async () => {
+    if (!trackRef.current) {
+      const track = new Audio("/right-round.mp3");
+      track.loop = true;
+      track.preload = "auto";
+      track.volume = 0.02;
+      trackRef.current = track;
+    }
+    try {
+      await trackRef.current.play();
+      setSound(true);
+      startTrackFade();
+    } catch {
+      setSound(false);
+    }
+  };
 
   const enableSound = () => {
     if (!sound) {
-      const context = new AudioContext();
-      audioContextRef.current = context;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.value = 82;
-      gain.gain.setValueAtTime(0.0001, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.28);
-      oscillator.connect(gain).connect(context.destination);
-      oscillator.start();
-      oscillator.stop(context.currentTime + 0.3);
+      void startTrack();
+    } else if (trackRef.current) {
+      trackRef.current.pause();
+      setSound(false);
     }
-    setSound((value) => !value);
   };
+
+  useEffect(() => {
+    const unlockAudio = () => {
+      if (!trackRef.current) void startTrack();
+    };
+    window.addEventListener("pointerdown", unlockAudio, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlockAudio);
+      trackRef.current?.pause();
+      if (fadeFrameRef.current !== null) cancelAnimationFrame(fadeFrameRef.current);
+    };
+  }, []);
 
   const enableGyro = async () => {
     const enabled = await gyro.enable();
