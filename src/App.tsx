@@ -40,6 +40,7 @@ function BarButton({
 export default function App() {
   const gyro = useMemo(() => new GyroscopeController(), []);
   const [scene, setScene] = useState(0);
+  const [started, setStarted] = useState(false);
   const [sound, setSound] = useState(false);
   const [gyroEnabled, setGyroEnabled] = useState(false);
   const trackRef = useRef<HTMLAudioElement | null>(null);
@@ -94,12 +95,18 @@ export default function App() {
   };
 
   useEffect(() => {
-    void startTrack();
+    countdownStartedRef.current = performance.now();
     return () => {
       trackRef.current?.pause();
       if (fadeFrameRef.current !== null) cancelAnimationFrame(fadeFrameRef.current);
     };
   }, []);
+
+  const beginExperience = () => {
+    countdownStartedRef.current = performance.now();
+    setStarted(true);
+    void startTrack();
+  };
 
   const enableGyro = async () => {
     const enabled = await gyro.enable();
@@ -117,9 +124,39 @@ export default function App() {
           exit={{ opacity: 0, filter: "blur(12px)" }}
           transition={{ duration: 0.8 }}
         >
-          <CelebrationCanvas scene={scene} gyro={gyro} />
+          <CelebrationCanvas scene={scene} gyro={gyro} started={started} />
         </motion.div>
       </AnimatePresence>
+
+      {!started && (
+        <button type="button" className="opening-gate" onClick={beginExperience} aria-label="|||| ||||| ||||| 2026">
+          <span className="gate-bars" aria-hidden="true">
+            {"|||||||||||".split("").map((bar, index) => (
+              <motion.i
+                key={index}
+                initial={{ height: 8, opacity: 0.3 }}
+                animate={{ height: 16 + (index % 4) * 8, opacity: 0.82 }}
+                transition={{ duration: 0.7, delay: index * 0.025 }}
+              >
+                |
+              </motion.i>
+            ))}
+          </span>
+          <span className="gate-bars gate-bars-short" aria-hidden="true">
+            {"|||||||||||||||".split("").map((bar, index) => (
+              <motion.i
+                key={index}
+                initial={{ height: 6, opacity: 0.25 }}
+                animate={{ height: 12 + ((index * 3) % 5) * 5, opacity: 0.75 }}
+                whileHover={{ height: 30, opacity: 1 }}
+                transition={{ duration: 0.6, delay: index * 0.018 }}
+              >
+                |
+              </motion.i>
+            ))}
+          </span>
+        </button>
+      )}
 
       <nav className="scene-controls" aria-label="||||||||||||">
         <BarButton bars={3} label="||||" active={scene === 0} onClick={() => setScene(0)} />

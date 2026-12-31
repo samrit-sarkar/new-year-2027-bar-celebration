@@ -7,6 +7,7 @@ import { GyroscopeController } from "../engine/gyroscope";
 type Props = {
   scene: number;
   gyro: GyroscopeController;
+  started: boolean;
 };
 
 const GLYPHS: Record<string, string[]> = {
@@ -62,15 +63,20 @@ function drawGlyphLine(
   ctx.restore();
 }
 
-export default function CelebrationCanvas({ scene, gyro }: Props) {
+export default function CelebrationCanvas({ scene, gyro, started }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef(scene);
+  const startedRef = useRef(started);
   const engineRef = useRef(new FireworkEngine());
   const cityRef = useRef<Building[]>([]);
 
   useEffect(() => {
     sceneRef.current = scene;
   }, [scene]);
+
+  useEffect(() => {
+    startedRef.current = started;
+  }, [started]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -80,7 +86,7 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let start = performance.now();
+    let start = started ? performance.now() : performance.now() + 100000;
     let lastLaunch = 0;
     let frame = 0;
     let lastFrame = 0;
@@ -187,7 +193,9 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
       ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
 
-      if (elapsed < 3.3) {
+      if (!startedRef.current) {
+        // Opening gate: city, stars and atmosphere remain visible without the countdown.
+      } else if (elapsed < 3.3) {
         const stage = elapsed < 1.1 ? "3" : elapsed < 2.2 ? "2" : "1";
         const pulse = 1 + 0.08 * Math.sin(elapsed * 10);
         const scale = Math.max(10, Math.min(width, height) * 0.018 * pulse);
@@ -237,7 +245,7 @@ export default function CelebrationCanvas({ scene, gyro }: Props) {
       canvas.removeEventListener("pointerdown", onPointer);
       canvas.removeEventListener("pointermove", onPointerMove);
     };
-  }, [gyro]);
+  }, [gyro, started]);
 
   return <canvas ref={canvasRef} className="celebration-canvas" aria-label="||||||||||||" />;
 }
