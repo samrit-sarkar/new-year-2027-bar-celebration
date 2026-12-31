@@ -45,48 +45,6 @@ export default function App() {
   const trackRef = useRef<HTMLAudioElement | null>(null);
   const countdownStartedRef = useRef(performance.now());
   const fadeFrameRef = useRef<number | null>(null);
-  const beatRef = useRef(0);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const beatFrameRef = useRef<number | null>(null);
-  const mediaSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
-  const beatDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
-
-  const updateBeat = () => {
-    const analyser = analyserRef.current;
-    if (!analyser) return;
-    if (!beatDataRef.current) {
-      beatDataRef.current = new Uint8Array(analyser.frequencyBinCount);
-    }
-    const data = beatDataRef.current;
-    analyser.getByteFrequencyData(data);
-    let bass = 0;
-    const bands = Math.min(12, data.length);
-    for (let i = 0; i < bands; i += 1) bass += data[i];
-    bass /= bands * 255;
-    beatRef.current += ((bass - 0.22) * 1.8 - beatRef.current) * 0.18;
-    beatRef.current = Math.max(0, Math.min(1, beatRef.current));
-    beatFrameRef.current = requestAnimationFrame(updateBeat);
-  };
-
-  const connectAnalyser = () => {
-    const track = trackRef.current;
-    if (!track || mediaSourceRef.current) return;
-    const context = new AudioContext();
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 128;
-    analyser.smoothingTimeConstant = 0.72;
-    const source = context.createMediaElementSource(track);
-    source.connect(analyser);
-    analyser.connect(context.destination);
-    audioContextRef.current = context;
-    analyserRef.current = analyser;
-    beatDataRef.current = new Uint8Array(analyser.frequencyBinCount);
-    void context.resume();
-    if (beatFrameRef.current !== null) cancelAnimationFrame(beatFrameRef.current);
-    beatFrameRef.current = requestAnimationFrame(updateBeat);
-    mediaSourceRef.current = source;
-  };
 
   const startTrackFade = () => {
     if (fadeFrameRef.current !== null) cancelAnimationFrame(fadeFrameRef.current);
@@ -110,13 +68,15 @@ export default function App() {
     if (!trackRef.current) {
       const track = new Audio("/right-round.mp3");
       track.loop = true;
+      track.autoplay = true;
       track.preload = "auto";
+      track.muted = true;
       track.volume = 0.02;
       trackRef.current = track;
     }
     try {
       await trackRef.current.play();
-      connectAnalyser();
+      trackRef.current.muted = false;
       setSound(true);
       startTrackFade();
     } catch {
@@ -134,16 +94,10 @@ export default function App() {
   };
 
   useEffect(() => {
-    const unlockAudio = () => {
-      if (!trackRef.current) void startTrack();
-    };
-    window.addEventListener("pointerdown", unlockAudio, { once: true });
+    void startTrack();
     return () => {
-      window.removeEventListener("pointerdown", unlockAudio);
       trackRef.current?.pause();
       if (fadeFrameRef.current !== null) cancelAnimationFrame(fadeFrameRef.current);
-      if (beatFrameRef.current !== null) cancelAnimationFrame(beatFrameRef.current);
-      void audioContextRef.current?.close();
     };
   }, []);
 
@@ -163,7 +117,7 @@ export default function App() {
           exit={{ opacity: 0, filter: "blur(12px)" }}
           transition={{ duration: 0.8 }}
         >
-          <CelebrationCanvas scene={scene} gyro={gyro} beatRef={beatRef} />
+          <CelebrationCanvas scene={scene} gyro={gyro} />
         </motion.div>
       </AnimatePresence>
 
