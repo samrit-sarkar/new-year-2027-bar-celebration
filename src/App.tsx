@@ -139,16 +139,28 @@ export default function App() {
       track.loop = true;
       track.autoplay = true;
       track.preload = "auto";
-      track.muted = true;
       track.volume = 0.02;
+      track.setAttribute("playsinline", "true");
+      track.setAttribute("webkit-playsinline", "true");
       trackRef.current = track;
     }
     try {
+      trackRef.current.load();
       await trackRef.current.play();
-      trackRef.current.muted = false;
       setSound(true);
       startTrackFade();
     } catch {
+      const retry = () => {
+        if (!trackRef.current) return;
+        void trackRef.current.play().then(() => {
+          setSound(true);
+          startTrackFade();
+        }).catch(() => setSound(false));
+        window.removeEventListener("pointerup", retry);
+        window.removeEventListener("touchend", retry);
+      };
+      window.addEventListener("pointerup", retry, { once: true });
+      window.addEventListener("touchend", retry, { once: true });
       setSound(false);
     }
   };
